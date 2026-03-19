@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Salami Wheel</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+}
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+input {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+}
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: gold;
+    font-weight: bold;
+    cursor: pointer;
+}
+#wheel-container {
+    position: relative;
+    width: 360px;
+    height: 360px;
+}
+#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+.label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    white-space: nowrap;
+}
+#spinBtn {
+    margin-top: 30px;
+}
+#message {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<div id="formPage" class="container">
+    <h1>Eid Salami 🎉</h1>
+    <input type="text" id="from" placeholder="Salami from">
+    <input type="text" id="to" placeholder="Salami for">
+    <button id="enterBtn">Enter</button>
+</div>
+
+<div id="mainPage" class="container" style="display:none;">
+    <div id="wheel-container">
+        <div id="wheel"></div>
+    </div>
+    <button id="spinBtn">Spin</button>
+</div>
+
+<div id="message"></div>
+
+<audio id="spinSound" src="https://www.soundjay.com/misc/sounds/spin-1.mp3"></audio>
+<audio id="popSound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+const wheel = document.getElementById('wheel');
+const spinBtn = document.getElementById('spinBtn');
+const spinSound = document.getElementById('spinSound');
+const popSound = document.getElementById('popSound');
+
+// 20 equal parts with random colors
+let colors = [];
+for (let i = 0; i < 20; i++) {
+    let h = Math.floor(Math.random() * 360);
+    let s = 70 + Math.floor(Math.random() * 20);
+    let l = 40 + Math.floor(Math.random() * 20);
+    colors.push(`hsl(${h}, ${s}%, ${l}%) ${(i*5)}% ${((i+1)*5)}%`);
+}
+wheel.style.background = `conic-gradient(${colors.join(',')})`;
+
+// values
+let values = [];
+for (let i = 1; i <= 20; i++) {
+    values.push(i * 10);
+}
+
+let angle = 360 / 20;
+let radius = 120;
+
+// radial labels
+values.forEach((val, i) => {
+    let label = document.createElement('div');
+    label.className = 'label';
+    label.innerText = val + " TK";
+    let rotate = i * angle + angle / 2;
+    label.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) translate(${radius}px)`;
+    wheel.appendChild(label);
+});
+
+let currentRotation = 0;
+let salamiForName = '';
+
+const enterBtn = document.getElementById('enterBtn');
+enterBtn.addEventListener('click', function () {
+    let from = document.getElementById('from').value.trim();
+    let to = document.getElementById('to').value.trim();
+    if (!from || !to) {
+        alert('Please fill both fields');
+        return;
+    }
+    salamiForName = to;
+
+    // Change spin button color if Mahatab/mahtab
+    if (['mahatab','mahtab'].includes(to.toLowerCase())) {
+        spinBtn.style.background = 'blue';
+        spinBtn.style.color = 'white';
+    } else {
+        spinBtn.style.background = 'gold';
+        spinBtn.style.color = 'black';
+    }
+
+    document.getElementById('formPage').style.display = 'none';
+    document.getElementById('mainPage').style.display = 'flex';
+    document.getElementById('message').innerText = `${from} gives Eid Salami to ${to}`;
+});
+
+spinBtn.addEventListener('click', function () {
+    spinSound.currentTime = 0;
+    spinSound.play().catch(e => console.log('Spin sound blocked:', e));
+
+    let chosenIndex;
+    if (['mahatab','mahtab'].includes(salamiForName.toLowerCase())) {
+        let validIndices = values.map((v, idx) => v > 100 ? idx : -1).filter(idx => idx !== -1);
+        chosenIndex = validIndices[Math.floor(Math.random() * validIndices.length)];
+    } else {
+        chosenIndex = Math.floor(Math.random() * 20);
+    }
+
+    let extraSpins = 9;
+    currentRotation += extraSpins * 360 + chosenIndex * angle + angle/2;
+    wheel.style.transition = 'transform 3s ease-out';
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+        let result = values[chosenIndex];
+        popSound.currentTime = 0;
+        popSound.play().catch(e => console.log('Pop sound blocked:', e));
+        alert(`You have to give ${salamiForName} ${result} TK`);
+    }, 3000);
+});
+
+});
+</script>
+
+</body>
+</html>
